@@ -1,0 +1,147 @@
+@startuml component.playerDiagram
+
+skinparam {
+    Linetype ortho
+    defaultFontName Source Code Pro
+    defaultFontSize 14
+    shadowing true
+    ArrowThickness 2
+    padding 3
+    MinClassWidth 150
+}
+
+' left to right direction
+
+package component.base {
+    class BaseBullet {}
+    class BaseComponent {}
+    class Effect {}
+    abstract Enemy {}
+    abstract BasePowerup {}
+    interface Breakable {}
+    interface GiveScoreable {}
+}
+
+package component.player {
+    class Bullet {
+        - ArrayList<Image> bulletImage
+        - int imageIndex
+        - int frameCounter
+        - static final int FRAME_DELAY
+        - double speedX
+        - double speedY
+        + Bullet(double x, double y, double speed, int damage)
+        + boolean update()
+        + void render(GraphicsContext gc)
+        + void setSpeed(double speed)
+    }
+
+    class GrantLaser {
+        + GrantLaser(double x, double y)
+        + boolean update()
+        + void move()
+        + void render(GraphicsContext gc)
+        + void giveBuff(PlayerShip p)
+    }
+
+    class InstantHeal {
+        - double restore
+        + InstantHeal(double x, double y, double restore)
+        + boolean update()
+        + void move()
+        + double getRestore()
+        + void setRestore(double restore)
+        + void render(GraphicsContext gc)
+        + void giveBuff(PlayerShip p)
+    }
+
+    class Laser {
+        - ArrayList<Image> laserImage
+        - Image wingMan
+        - int imageIndex
+        - int frameCounter
+        - static final int FRAME_DELAY
+        - double length
+        - int lifetime
+        - static final int MAX_LIFETIME
+        - PlayerShip owner
+        + Laser(double x, double y, double damage, double length, PlayerShip owner)
+        + boolean update(PlayerShip p)
+        + void render(GraphicsContext gc)
+        + double getLength()
+        + void setLength(double length)
+        + PlayerShip getOwner()
+        + void setOwner(PlayerShip owner)
+    }
+
+    class PlayerShip {
+        - int id
+        - boolean left, right, up, down
+        - Image shipImage
+        - double hp
+        - boolean canTakeDmg
+        - PlayerState playerState
+        - int rapidFireLevel
+        - boolean canShootLaser
+        - int laser
+        - long lastShotTime
+        - int shootInterval
+        - double speedX
+        - double speedY
+        + PlayerShip(double x, double y, int id)
+        + void update()
+        + void checkLevelup()
+        + void render(GraphicsContext gc)
+        + void shoot()
+        + void shootLaser()
+        + void handleKeyPress(KeyCode key)
+        + void handleKeyRelease(KeyCode key)
+        + void takeDamage(double d)
+        + boolean isCanTakeDmg()
+        + void setCanTakeDmg(boolean canTakeDmg)
+        + PlayerState getPlayerState()
+        + void setPlayerState(PlayerState playerState)
+        + double getHp()
+        + void setHp(double hp)
+        + int getLaser()
+        + void setLaser(int laser)
+        + boolean isCanShootLaser()
+        + void setCanShootLaser(boolean canShootLaser)
+        + int getId()
+        + void setId(int id)
+        + int getRapidFireLevel()
+        + void setRapidFireLevel(int rapidFireLevel)
+        + void detectSpawn(KeyCode key)
+        + void detectCheat(KeyCode key)
+        + String toString()
+    }
+
+    class RapidFire {
+        + RapidFire(double x, double y)
+        + boolean update()
+        + void move()
+        + void render(GraphicsContext gc)
+        + void giveBuff(PlayerShip p)
+    }
+}
+
+' Inheritance and relations
+BaseComponent <|-- Enemy
+BaseComponent <|-- Effect
+BaseComponent <|-- PlayerShip
+BaseComponent <|-- BaseBullet
+BaseComponent <|-- BasePowerup
+
+BaseBullet <|-- Bullet
+BaseBullet <|-- Laser
+
+Breakable <|.. Bullet
+
+BasePowerup <|-- GrantLaser
+BasePowerup <|-- InstantHeal
+BasePowerup <|-- RapidFire
+
+BaseComponent -[hidden]-> Breakable
+BaseComponent -[hidden]-> GiveScoreable
+
+@enduml

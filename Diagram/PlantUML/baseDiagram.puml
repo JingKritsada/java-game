@@ -1,0 +1,140 @@
+@startuml component.baseDiagram
+
+skinparam {
+    ' Linetype polyline
+    defaultFontName Source Code Pro
+    defaultFontSize 14
+    shadowing true
+    ArrowThickness 2
+    padding 3
+    MinClassWidth 150
+}
+
+' left to right direction
+
+package component.base {
+    class BaseBullet {
+        - double damage
+        + BaseBullet(double x, double y, double picW, double picH, double damage)
+        + double getDamage()
+        + void setDamage(double damage)
+    }
+
+    class BaseComponent {
+        - double x, y
+        - double picW, picH
+        + BaseComponent(double x, double y, double picW, double picH)
+        + double getPicW()
+        + double getPicH()
+        + void setPicW(double picW)
+        + void setPicH(double picH)
+        + void setX(double x)
+        + void setY(double y)
+        + double getX()
+        + double getY()
+        + double getRadius()
+    }
+
+    abstract class BasePowerup {
+        - Image iconImage
+        + BasePowerup(double x, double y, double picW, double picH, Image img)
+        + abstract boolean update()
+        + abstract void render(GraphicsContext gc)
+        + abstract void giveBuff(PlayerShip p)
+        + Image getIconImage()
+    }
+
+    class Effect {
+        - int frameCounter
+        - int imageIndex
+        - double x, y
+        - ArrayList<Image> effectImages
+        - boolean isPlaying
+        + Effect(double x, double y, double picW, double picH)
+        + boolean update()
+        + void render(GraphicsContext gc)
+        + boolean isPlaying()
+    }
+
+    abstract class Enemy {
+        - double impactDmg
+        - double hp
+        + Enemy(double x, double y, double picW, double picH, double impact)
+        + abstract void move()
+        + abstract void render(GraphicsContext gc)
+        + abstract boolean update()
+        + void takeDamage(double damage)
+        + double getImpactDmg()
+        + void setImpactDmg(double impact)
+        + double getHp()
+        + void setHp(double d)
+    }
+
+    interface Breakable {}
+
+    interface GiveScoreable {
+        + void giveScore()
+    }
+}
+
+package component.opponent {
+    class Banana {}
+    class Boss {}
+    class EnemyBullet {}
+    class Meteor {}
+}
+
+package component.player {
+    class Bullet {}
+    class GrantLaser {}
+    class InstantHeal {}
+    class Laser {}
+    class PlayerShip {}
+    class RapidFire {}
+}
+
+' Inheritance and relations
+BaseComponent <|-- Enemy
+BaseComponent <|-- Effect
+BaseComponent <|-- PlayerShip
+BaseComponent <|-- BaseBullet
+BaseComponent <|-- BasePowerup
+
+Enemy <|-- Boss
+Enemy <|-- Meteor
+Enemy <|-- Banana
+Enemy <|-- EnemyBullet
+
+BaseBullet <|-- Bullet
+BaseBullet <|-- Laser
+
+Breakable <|.. Bullet
+Breakable <|.. EnemyBullet
+
+GiveScoreable <|.. Boss
+GiveScoreable <|.. Meteor
+GiveScoreable <|.. Banana
+
+BasePowerup <|-- GrantLaser
+BasePowerup <|-- InstantHeal
+BasePowerup <|-- RapidFire
+
+' Hidden arrows to improve layout
+BaseComponent -[hidden]-> Enemy
+BaseComponent -[hidden]-> BasePowerup
+BaseComponent -[hidden]-> BaseBullet
+BaseComponent -[hidden]-> Effect
+BaseComponent -[hidden]-> Breakable
+BaseComponent -[hidden]-> GiveScoreable
+
+' Effect -[hidden]-> Breakable
+' Effect -[hidden]-> GiveScoreable
+
+' Breakable -[hidden]-> Bullet
+' Breakable -[hidden]-> EnemyBullet
+
+' GiveScoreable -[hidden]-> Boss
+' GiveScoreable -[hidden]-> Meteor
+' GiveScoreable -[hidden]-> Banana
+
+@enduml

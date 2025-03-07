@@ -1,0 +1,146 @@
+@startuml component.opponentDiagram
+
+skinparam {
+    Linetype ortho
+    defaultFontName Source Code Pro
+    defaultFontSize 14
+    shadowing true
+    ArrowThickness 2
+    padding 3
+    MinClassWidth 150
+}
+
+' left to right direction
+
+package component.base {
+    class BaseBullet {}
+    class BaseComponent {}
+    class Effect {}
+    abstract Enemy {}
+    abstract BasePowerup {}
+    interface Breakable {}
+    interface GiveScoreable {}
+}
+
+package component.opponent {
+    class Banana {
+        - Image enemyImage
+        - double tagPointX
+        - double tagPointY
+        - double speedX
+        - double speedY
+        - EnemyState state
+        - HoldingMoveSet holding
+        - int score
+        - int duration
+        + Banana(double x, double y, double tagX, double tagY, int duration, HoldingMoveSet holding)
+        + void move()
+        + void moveTo()
+        + void moveSet()
+        + void moveDown()
+        + boolean update()
+        + void render(GraphicsContext gc)
+        + boolean isNear()
+        + void holdCircle()
+        + void holdHalfCircle()
+        + void holdSineWave()
+        + void holdJitter()
+        + void holdZigzag()
+        + void holdWander()
+        + void holdWander(double speed, double radius)
+        + void holdJumping()
+        + double getTagPointX()
+        + double getTagPointY()
+        + EnemyState getState()
+        + int getDuration()
+        + void setTagPointX(double tagPointX)
+        + void setTagPointY(double tagPointY)
+        + void setState(EnemyState state)
+        + void setDuration(int duration)
+        + void giveScore()
+    }
+
+    class Boss {
+        - int attackCooldown
+        - int score
+        - double maxHp
+        - int moveTimer
+        - int moveDirection
+        - Random random
+        - BossMoveSet moveSet
+        - double speedX
+        - double speedY
+        - Image enemyImage
+        + Boss(int hp, double x, double y, Image enemyImage)
+        + void shoot()
+        + void shootSpread()
+        + boolean update()
+        + void render(GraphicsContext gc)
+        + void move()
+        + double getMaxHp()
+        + void giveScore()
+    }
+
+    class EnemyBullet {
+        - ArrayList<Image> bulletImage
+        - int imageIndex
+        - int frameCounter
+        - static final int FRAME_DELAY
+        - double speedX
+        - double speedY
+        + EnemyBullet(double x, double y, double height, double speedX, double speedY, double damage, double hp, ArrayList<Image> bulletImage)
+        + boolean update()
+        + void render(GraphicsContext gc)
+        + void move()
+    }
+
+    class Meteor {
+        - int score
+        - double speedX
+        - double speedY
+        - double drift
+        - Image enemyImage
+        - PlayerShip tagPlayer
+        + Meteor(double x, double y)
+        + boolean update()
+        + void move()
+        + void render(GraphicsContext gc)
+        + void giveScore()
+    }
+}
+
+' Inheritance and relations
+BaseComponent <|-- Enemy
+BaseComponent <|-- Effect
+BaseComponent <|-- BaseBullet
+BaseComponent <|-- BasePowerup
+
+Enemy <|-- Boss
+Enemy <|-- Meteor
+Enemy <|-- Banana
+Enemy <|-- EnemyBullet
+
+Breakable <|.. EnemyBullet
+
+GiveScoreable <|.. Boss
+GiveScoreable <|.. Meteor
+GiveScoreable <|.. Banana
+
+' Hidden arrows to improve layout
+BaseComponent -[hidden]-> Enemy
+BaseComponent -[hidden]-> BasePowerup
+BaseComponent -[hidden]-> BaseBullet
+BaseComponent -[hidden]-> Effect
+
+Effect -[hidden]-> Enemy
+Effect -[hidden]-> Breakable
+Effect -[hidden]-> GiveScoreable
+
+Breakable -[hidden]-> EnemyBullet
+
+GiveScoreable -[hidden]-> Boss
+GiveScoreable -[hidden]-> Meteor
+GiveScoreable -[hidden]-> Banana
+
+
+@enduml

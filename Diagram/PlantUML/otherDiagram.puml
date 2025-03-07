@@ -1,0 +1,233 @@
+@startuml Diagram4
+
+skinparam {
+    Linetype ortho
+    defaultFontName Source Code Pro
+    defaultFontSize 14
+    shadowing true
+    ArrowThickness 2
+    Padding 3
+    MinClassWidth 750
+}
+
+package logic {
+    class GameLogic {
+        - static Random random
+        - static int score
+        - static int level
+        - static List<PlayerShip> players
+        - static List<BaseBullet> playerBullets
+        - static List<Enemy> enemies
+        - static List<BasePowerup> powerups
+        - static List<Effect> effects
+        - static Boss boss
+        - static boolean gameOver
+        - static boolean canPowerupSpawn
+        - static boolean inLevel
+        + static void init()
+        + static void addLaser(Laser laser)
+        + static void addBullet(Bullet bullet)
+        + static void addBasePowerup(BasePowerup buff)
+        + static void addEnemy(Enemy enemy)
+        + static void addEffects(Effect effect)
+        + static List<Effect> getEffects()
+        + static List<BaseBullet> getPlayerBullets()
+        + static void setPlayerBullets(List<BaseBullet> playerBullets)
+        + static List<Enemy> getEnemies()
+        + static void spawnPowerup()
+        + static void spawnLevel()
+        + static void updateEffects()
+        + static void addAllEnemy(List<Enemy> toAddEnemies)
+        + static void updatePlayers()
+        + static void updateBullets()
+        + static void updateEnemies()
+        + static void updatePowerups()
+        + static void checkBulletCollisions()
+        + static void checkPlayerCollisions()
+        + static void checkPlayerCollectPowerup()
+        + static void updateEndLevel()
+        + static void spawnPlayer(PlayerShip p)
+        + static int getScore()
+        + static void setScore(int score)
+        + static int getLevel()
+        + static void setLevel(int level)
+        + static List<BasePowerup> getPowerups()
+        + static boolean isGameOver()
+        + static void setGameOver(boolean gameOver)
+        + static Boss getBoss()
+        + static void setBoss(Boss boss)
+        + static List<PlayerShip> getPlayers()
+        + static void setPlayers(List<PlayerShip> players)
+    }
+
+    class GameUtil {
+        + static final Random RANDOM
+        + static SpawnPos getRandomSpawnPos()
+        + static HoldingMoveSet getRandomHoldingMoveSet()
+        + static EventSpawn getRandomEventSpawn()
+        + static BossMoveSet getRandomBossMoveSet()
+        + static PlayerShip getRandomPlayerShip()
+        + static Buff getRandomBuff()
+    }
+
+    class Spawner {
+        - static final Random random
+        + static List<Enemy> spawnSquare(int delay, SpawnPos pos, int duration, HoldingMoveSet holding)
+        + static List<Enemy> spawnTriangle(SpawnPos pos, int duration, HoldingMoveSet holding)
+        + static List<Meteor> spawnRainMeteor()
+    }
+}
+
+GameLogic -[hidden]-> GameUtil
+GameUtil -[hidden]-> Spawner
+
+' package gui {
+'     class GameScreen {
+'         - Pane pane
+'         - Canvas canvas
+'         - GraphicsContext gc
+'         - AnimationTimer gameLoop
+'         - Image backgroundImage1
+'         - Image backgroundImage2
+'         - double bgPos1
+'         - double bgPos2
+'         - double scrollSpeed
+'         - static boolean isPaused
+'         - Text textPaused
+'         - Button resumeButton
+'         - Button surrenderButton
+'         + GameScreen(GameApp gameApp)
+'         + Scene getScene()
+'         + Pane getPane()
+'     }
+
+'     class StartScreen {
+'         - StackPane pane
+'         + StartScreen(GameApp gameApp)
+'         + StackPane getPane()
+'     }
+
+'     class OptionsScreen {
+'         - Scene scene
+'         - boolean isFullScreen
+'         + OptionsScreen(GameApp gameApp)
+'         + Scene getScene()
+'     }
+
+'     class GameOverScreen {
+'         - StackPane pane
+'         + GameOverScreen(GameApp gameApp)
+'         + StackPane getPane()
+'     }
+
+'     class FontLoader {
+'         + static Font ExtraLargeFont
+'         + static Font LargeFont
+'         + static Font NormalFont
+'         + static Font SmallFont
+'         + static Font ExtraSmallFont
+'         + static void loadCustomFont()
+'     }
+' }
+
+' FontLoader -[hidden]-> StartScreen
+' StartScreen -[hidden]-> OptionsScreen
+' OptionsScreen -[hidden]-> GameScreen
+' GameScreen -[hidden]-> GameOverScreen
+
+' package enumerate {
+'     enum BossMoveSet {
+'         SIDE_TO_SIDE, WAVE, CHASE_PLAYER, RANDOM_JUMP, KILL_PLAYER
+'     }
+
+'     enum Buff {
+'         INSTANT_HEALTH, RAPID_FIRE, LASER
+'     }
+
+'     enum EnemyState {
+'         SPAWN, HOLD, DESPAWN
+'     }
+
+'     enum EventSpawn {
+'         TRIANGLE, SQUARE, RAIN
+'     }
+
+'     enum HoldingMoveSet {
+'         CIRCLE, HALF_CIRCLE, SINE_WAVE, JITTER, ZIGZAG, WANDER, JUMPING
+'     }
+
+'     enum PlayerState {
+'         ONE, TWO, THREE
+'     }
+
+'     enum SpawnPos {
+'         LEFT, RIGHT, UP
+'     }
+' }
+
+' SpawnPos -[hidden]-> PlayerState
+' PlayerState -[hidden]-> EnemyState
+' EnemyState -[hidden]-> EventSpawn
+' EventSpawn -[hidden]-> Buff
+' Buff -[hidden]-> BossMoveSet
+' BossMoveSet -[hidden]-> HoldingMoveSet
+
+' package application {
+'     class GameApp {
+'         - static final double WIDTH
+'         - static final double HEIGHT
+'         - static final double XRATIO
+'         - static final double YRATIO
+'         - Stage primaryStage
+'         - static int currentBg
+'         - static int currentSfx
+'         - static Sound bg
+'         - static Sound playerHurtSound
+'         - static Sound playerSpawn
+'         - static Sound laserSound
+'         - static Sound shootingSound
+'         - static Sound gotLaserSound
+'         - static Sound healSound
+'         - static Sound horseSound
+'         - static Sound bossRocket
+'         - static Sound bossSpawn
+'         - static Sound bossDie
+'         - static Sound laughingSound
+'         - static Sound bossWarpSound
+'         - static Sound enemyDie
+'         - static Sound meteor
+'         - static Sound launchGame
+'         - static Sound clickSound
+'         - ImageCursor cursor
+'         - static boolean fullScreen
+'         + void start(Stage primaryStage)
+'         + void showStartScreen()
+'         + void showGameScreen()
+'         + void showGameOverScreen()
+'         + void showOptionsScreen()
+'         + static void main(String[] args)
+'         + boolean isFullScreen()
+'         + void setFullScreen(boolean isFullScreen)
+'         + static double getWIDTH()
+'         + static double getHEIGHT()
+'         + static double getXRatio()
+'         + static double getYRatio()
+'         + static double getAvgRatio()
+'     }
+
+'     class Sound {
+'         - Clip clip
+'         - FloatControl volumeControl
+'         - String SoundURL
+'         + Sound(String filePath)
+'         + void play()
+'         + void playSingleByPart()
+'         + void playSingle()
+'         + void stop()
+'         + void setVolume(float level)
+'     }
+' }
+
+' GameApp -[hidden]-> Sound
+
+@enduml
